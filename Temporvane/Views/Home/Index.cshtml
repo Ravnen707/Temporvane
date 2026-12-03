@@ -1,0 +1,115 @@
+@model Temporvane.Models.CountdownDashboard
+@using System.Globalization
+@{
+    var editing = Model.Form.Id != 0;
+    var editorTitle = editing ? "Edit countdown" : "New countdown";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Temporvane</title>
+    <link rel="stylesheet" href="@Url.Content("~/css/countdown.css")">
+    <script type="module" src="@Url.Content("~/js/countdown-display.js")"></script>
+</head>
+<body>
+    <main class="countdown-page">
+        <header class="page-header">
+            <h1>Temporvane</h1>
+        </header>
+
+        <div class="dashboard">
+            <section class="countdown-list" aria-labelledby="countdowns-title">
+                <h2 id="countdowns-title">Countdowns</h2>
+
+                @if (Model.Countdowns.Count == 0)
+                {
+                    <p class="countdown">No countdowns yet. Add one using the form.</p>
+                }
+
+                @foreach (var countdown in Model.Countdowns)
+                {
+                    var target = DateTime.SpecifyKind(countdown.TargetDate, DateTimeKind.Local);
+                    var targetUtc = target.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+                    <article class="countdown" aria-labelledby="countdown-@countdown.Id-title">
+                        <header class="countdown-header">
+                            <div>
+                                <h3 id="countdown-@countdown.Id-title">@countdown.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(countdown.Description))
+                                {
+                                    <p>@countdown.Description</p>
+                                }
+                                <time datetime="@target.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)">
+                                    @target.ToString("g")
+                                </time>
+                            </div>
+                            <div class="countdown-actions">
+                                <a class="button secondary-button"
+                                   href="@Url.Action("Index", "Countdown", new { id = countdown.Id })#countdown-editor"
+                                   aria-label="Edit @countdown.Title">Edit</a>
+                                <form method="post" action="@Url.Action("Delete", "Countdown", new { id = countdown.Id })">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" aria-label="Delete @countdown.Title">Delete</button>
+                                </form>
+                            </div>
+                        </header>
+                        <ul class="countdown-units" data-target="@targetUtc">
+                            @foreach (var unit in countdown.Units)
+                            {
+                                <li class="countdown-unit">
+                                    <span class="countdown-value" data-unit="@unit">&ndash;</span>
+                                    <span class="countdown-label">@unit</span>
+                                </li>
+                            }
+                        </ul>
+                    </article>
+                }
+            </section>
+
+            <section id="countdown-editor" class="countdown" aria-labelledby="editor-title">
+                <h2 id="editor-title">@editorTitle</h2>
+                <form class="countdown-form" method="post" action="@Url.Action("Save", "Countdown")">
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("Id", Model.Form.Id)
+                    @Html.ValidationSummary(true)
+
+                    <label for="countdown-title">Title</label>
+                    @Html.TextBox("Title", Model.Form.Title, new { id = "countdown-title", required = "required" })
+                    @Html.ValidationMessage("Title")
+
+                    <label for="countdown-description">Description <span>(optional)</span></label>
+                    @Html.TextArea("Description", Model.Form.Description, new { id = "countdown-description", rows = 3 })
+
+                    <label for="countdown-target">Target date and time</label>
+                    @Html.TextBox("TargetDate", Model.Form.TargetDate, "{0:yyyy-MM-ddTHH:mm:ss}",
+                        new { id = "countdown-target", type = "datetime-local", step = "1", required = "required" })
+                    @Html.ValidationMessage("TargetDate")
+
+                    <fieldset>
+                        <legend>Display units</legend>
+                        <div class="unit-options">
+                            @foreach (var unit in Model.AvailableUnits)
+                            {
+                                <label>
+                                    <input type="checkbox" name="Units" value="@unit" checked="@Model.Form.Units.Contains(unit)">
+                                    @unit
+                                </label>
+                            }
+                        </div>
+                        @Html.ValidationMessage("Units")
+                    </fieldset>
+
+                    <div class="countdown-actions">
+                        <button class="button" type="submit">Save countdown</button>
+                        @if (editing)
+                        {
+                            <a class="button secondary-button" href="@Url.Action("Index", "Countdown")">Cancel</a>
+                        }
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
