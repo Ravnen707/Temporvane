@@ -20,7 +20,7 @@ Temporvane is a personal countdown calendar for dates and events I want to remem
 
 ## Planned testing
 
-I built Temporvane as a small, isolated project to practice test automation and performance testing without risking personal data in larger projects like MomentumGroves. The countdown features are implemented. The testing work is planned.
+I built Temporvane as a small, isolated project to practice test automation and performance testing without risking personal data in larger projects like MomentumGroves until i get a better grasp of them. The countdown features are implemented. The testing work is planned.
 
 - Browser automation with Playwright, Java, JUnit 5, and Maven.
 - Performance testing with Grafana k6 and JavaScript.
