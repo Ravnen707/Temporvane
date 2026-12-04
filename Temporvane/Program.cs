@@ -1,7 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Temporvane.Data;
-using Temporvane.Repositories;
-using Temporvane.Services;
+using Temporvane.Configuration.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,21 +10,15 @@ var connectionString = new SqliteConnectionStringBuilder(
 
 connectionString.DataSource = Path.GetFullPath(
     connectionString.DataSource, builder.Environment.ContentRootPath);
-builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString.ToString();
 
-builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<DatabaseInitializer>();
-builder.Services.AddScoped<CountdownRepository>();
-builder.Services.AddScoped<CountdownService>();
+builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString.ToString();
+builder.Services.BuilderService();
 
 var app = builder.Build();
 
 app.Services.GetRequiredService<DatabaseInitializer>().InitializeDatabase();
 
 app.UseStaticFiles();
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
-
